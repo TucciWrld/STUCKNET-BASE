@@ -1,0 +1,9 @@
+{
+  "name": "stucknet-base",
+  "version": "0.1.0",
+  "private": true,
+  "description": "STUCKNET BASE backend platform foundation",
+  "type": "module",
+  "scripts": { "start": "node server/index.js", "dev": "node --watch server/index.js", "test": "node --test" },
+  "engines": { "node": ">=22.5" }
+}

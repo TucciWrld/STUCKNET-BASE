@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+
+test('health, project creation, validation, uniqueness and SQLite persistence', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'stucknet-'));
+  const port = 18000 + Math.floor(Math.random() * 10000);
+  const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATABASE_PATH: join(dir, 'data.sqlite') };
+  const child = spawn(process.execPath, ['server/index.js'], { cwd: process.cwd(), env, stdio: 'ignore' });
+  t.after(() => { child.kill(); rmSync(dir, { recursive: true, force: true }); });
+  let health;
+  for (let i = 0; i < 40; i++) {
+    try { health = await fetch(`http://127.0.0.1:${port}/api/health`); if (health.ok) break; } catch {}
+    await delay(50);
+  }
+  assert.equal(health?.status, 200);
+  assert.equal((await health.json()).database, 'connected');
+  const home = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /STUCKNET BASE/);
+  const invalid = await fetch(`http://127.0.0.1:${port}/api/projects`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: '   ' }) });
+  assert.equal(invalid.status, 400);
+  const create = async (name) => fetch(`http://127.0.0.1:${port}/api/projects`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) });
+  const first = await (await create('TCN Workers')).json();
+  const second = await (await create('TCN Workers')).json();
+  assert.equal(first.data.slug, 'tcn-workers');
+  assert.equal(second.data.slug, 'tcn-workers-2');
+  const list = await (await fetch(`http://127.0.0.1:${port}/api/projects`)).json();
+  assert.equal(list.data.length, 2);
+  const overview = await (await fetch(`http://127.0.0.1:${port}/api/overview`)).json();
+  assert.equal(overview.projects, 2);
+  const post = async (path, body) => fetch(`http://127.0.0.1:${port}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const tableResponse = await post('/api/projects/tcn-workers/tables', { name: 'customers', columns: [{ name: 'email', type: 'TEXT', nullable: false }, { name: 'active', type: 'BOOLEAN' }, { name: 'profile', type: 'JSONB' }] });
+  assert.equal(tableResponse.status, 201);
+  const table = (await tableResponse.json()).data;
+  const recordResponse = await post('/api/projects/tcn-workers/tables/customers/records', { email: 'dev@example.test', active: true, profile: { tier: 2 } });
+  assert.equal(recordResponse.status, 201);
+  const record = (await recordResponse.json()).data;
+  assert.equal(record.active, true);
+  assert.deepEqual(record.profile, { tier: 2 });
+  const invalidRecord = await post('/api/projects/tcn-workers/tables/customers/records', { email: 42 });
+  assert.equal(invalidRecord.status, 400);
+  const update = await fetch(`http://127.0.0.1:${port}/api/projects/tcn-workers/tables/customers/records/${record.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ active: false }) });
+  assert.equal((await update.json()).data.active, false);
+  const isolation = await fetch(`http://127.0.0.1:${port}/api/projects/tcn-workers-2/tables/customers/records`);
+  assert.equal(isolation.status, 404);
+  const rows = await (await fetch(`http://127.0.0.1:${port}/api/projects/tcn-workers/tables/customers/records?limit=10`)).json();
+  assert.equal(rows.pagination.total, 1);
+  assert.equal(rows.data[0].id, record.id);
+  const afterDelete = await fetch(`http://127.0.0.1:${port}/api/projects/tcn-workers/tables/customers/records/${record.id}`, { method: 'DELETE' });
+  assert.equal((await afterDelete.json()).deleted, true);
+  assert.equal((await (await fetch(`http://127.0.0.1:${port}/api/overview`)).json()).records, 0);
+  const collision = await post('/api/projects/tcn-workers/tables', { name: 'customers', columns: [{ name: 'value', type: 'TEXT' }] });
+  assert.equal(collision.status, 409);
+  const badSchema = await post('/api/projects/tcn-workers/tables', { name: 'bad; DROP TABLE projects', columns: [{ name: 'value', type: 'TEXT' }] });
+  assert.equal(badSchema.status, 400);
+  const restarted = spawn(process.execPath, ['server/index.js'], { cwd: process.cwd(), env, stdio: 'ignore' });
+  t.after(() => restarted.kill());
+  await delay(300);
+  const afterRestart = await (await fetch(`http://127.0.0.1:${port}/api/projects`)).json();
+  assert.equal(afterRestart.data.length, 2);
+  const savedTables = await (await fetch(`http://127.0.0.1:${port}/api/projects/tcn-workers/tables`)).json();
+  assert.equal(savedTables.data[0].name, 'customers');
+});

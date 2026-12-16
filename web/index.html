@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18"><title>STUCKNET BASE · Control plane</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">S<span>.</span></span><span>STUCKNET <b>BASE</b><small>DEVELOPER PLATFORM</small></span></a>
+      <div class="workspace"><span class="workspace-icon">T</span><span>TUCCI CYBER NATION<small>Personal workspace</small></span><span class="chevron">⌄</span></div>
+      <nav aria-label="Main navigation">
+        <p class="nav-label">PLATFORM</p>
+        <a class="nav-item active" href="#overview"><span>◫</span> Overview</a>
+        <a class="nav-item" href="#projects"><span>◈</span> Projects <span id="nav-project-count" class="nav-count">0</span></a>
+        <a class="nav-item disabled" href="#databases"><span>▤</span> Databases <i>SOON</i></a>
+        <a class="nav-item disabled" href="#api"><span>⌘</span> API management <i>SOON</i></a>
+        <a class="nav-item disabled" href="#storage"><span>▧</span> Storage <i>SOON</i></a>
+        <p class="nav-label second">DEVELOPERS</p>
+        <a class="nav-item disabled" href="#docs"><span>⌁</span> Documentation <i>SOON</i></a>
+        <a class="nav-item disabled" href="#settings"><span>⚙</span> Settings <i>SOON</i></a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> API <strong id="side-api">Connecting</strong><small>v0.1.0 · Local development</small></div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> Overview</div><div class="top-actions"><span class="region"><span class="status-dot"></span> Local environment</span><span class="avatar">TW</span></div></header>
+      <section class="content" id="overview">
+        <div class="welcome"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR BACKEND. YOUR INFRASTRUCTURE. YOUR ECOSYSTEM.</div><h1>Build something<br><em>that scales.</em></h1><p>Your backend, in one place. Create a project to get started with your own API infrastructure.</p></div><div class="welcome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orb-core">S<span>.</span></div><div class="art-chip chip-api">⌘ API</div><div class="art-chip chip-db">▤ DATA</div><div class="art-chip chip-storage">▧ FILES</div></div></div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div class="section-heading"><div><span class="section-kicker">WORKSPACE</span><h2>Overview</h2></div><button id="create-open" class="button primary"><span>＋</span> New project</button></div>
+        <div class="metrics">
+          <article class="metric"><div class="metric-top"><span>PROJECTS</span><span class="metric-icon cyan">◈</span></div><strong id="metric-projects">—</strong><small><span class="metric-note">Your isolated workspaces</span></small></article>
+          <article class="metric"><div class="metric-top"><span>DATABASE TABLES</span><span class="metric-icon purple">▤</span></div><strong id="metric-tables">—</strong><small><span class="metric-note">Dynamic schema engine · next milestone</span></small></article>
+          <article class="metric"><div class="metric-top"><span>API REQUESTS</span><span class="metric-icon blue">⌘</span></div><strong id="metric-requests">—</strong><small><span class="metric-note">Request monitoring · next milestone</span></small></article>
+          <article class="metric"><div class="metric-top"><span>STORED FILES</span><span class="metric-icon green">▧</span></div><strong id="metric-files">—</strong><small><span class="metric-note">Cloud storage · next milestone</span></small></article>
+        </div>
+        <div class="lower-grid"><section class="panel projects-panel" id="projects"><div class="panel-heading"><div><span class="section-kicker">YOUR WORKSPACES</span><h3>Projects</h3></div><button id="refresh" class="icon-button" title="Refresh projects" aria-label="Refresh projects">↻</button></div><div id="project-list" class="project-list"><div class="empty"><div class="empty-icon">◈</div><strong>Loading projects…</strong></div></div></section>
+          <section class="panel system-panel"><div class="panel-heading"><div><span class="section-kicker">SYSTEM STATUS</span><h3>Infrastructure</h3></div><span id="health-badge" class="badge pending">CHECKING</span></div><div class="system-row"><span class="system-icon db-icon">▤</span><span><b>Database engine</b><small>Persistent local SQLite</small></span><strong id="db-health">Checking</strong></div><div class="system-row"><span class="system-icon api-icon">⌘</span><span><b>Backend API</b><small>REST · JSON</small></span><strong id="api-health">Checking</strong></div><div class="system-row"><span class="system-icon schema-icon">⬡</span><span><b>Schema migrations</b><small>Versioned foundation</small></span><strong id="migration-health">Checking</strong></div><div class="milestone"><div class="milestone-title"><span>BUILD PROGRESS</span><span>01 <i>/ 08</i></span></div><div class="progress"><span></span></div><small>Milestone 1 · Backend foundation</small></div></section></div>
+        <footer><span>CREATED BY <b>VERTEX WEB DESIGN AGENCY</b></span><span>POWERED BY <b>TUCCI CYBER NATION</b></span><span>STUCKNET BASE © 2026</span></footer>
+      </section>
+    </main>
+  </div>
+  <dialog id="project-dialog"><form id="project-form"><div class="dialog-head"><div><span class="section-kicker">NEW WORKSPACE</span><h2>Create a project</h2></div><button type="button" id="create-close" class="icon-button" aria-label="Close">×</button></div><label for="project-name">Project name</label><input id="project-name" name="name" required maxlength="80" placeholder="e.g. TCN Workers"><label for="project-description">Description <span>optional</span></label><textarea id="project-description" name="description" maxlength="500" rows="3" placeholder="What are you building?"></textarea><div class="form-error" id="form-error" role="alert"></div><div class="dialog-actions"><button type="button" id="cancel-create" class="button secondary">Cancel</button><button type="submit" class="button primary" id="submit-project">Create project <span>→</span></button></div></form></dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>
